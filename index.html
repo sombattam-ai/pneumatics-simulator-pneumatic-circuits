@@ -1,0 +1,723 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Pneumatic Trainer 3D | ชุดสาธิตนิวแมติกส์ 3 มิติ</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;700&family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{--panel:rgba(13,18,42,.85);--line:rgba(255,255,255,.12);--txt:#e8ecff;--mut:#9aa6c8;--cyan:#22d3ee;--pink:#f472b6;--green:#22c55e}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;overflow:hidden;font-family:Inter,'IBM Plex Sans Thai',sans-serif;color:var(--txt);
+background:radial-gradient(1200px 800px at 25% 10%,#3b42c4 0%,transparent 60%),radial-gradient(1000px 700px at 90% 90%,#7a228f 0%,transparent 55%),linear-gradient(160deg,#070a1e,#13163a);}
+#c{position:fixed;inset:0;display:block}
+.panel{position:fixed;top:14px;bottom:14px;width:340px;background:var(--panel);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border:1px solid var(--line);border-radius:18px;padding:16px;overflow-y:auto;box-shadow:0 20px 50px rgba(0,0,0,.5);transition:transform .35s ease;z-index:5}
+.panel::-webkit-scrollbar{width:6px}.panel::-webkit-scrollbar-thumb{background:#3b4475;border-radius:6px}
+#left{left:14px}#right{right:14px;width:370px}
+#left.hide{transform:translateX(-370px)}#right.hide{transform:translateX(400px)}
+.tog{position:fixed;top:18px;z-index:6;width:38px;height:38px;border-radius:12px;border:1px solid var(--line);background:rgba(13,18,42,.85);color:#fff;font-size:18px;cursor:pointer}
+#togL{left:362px;transition:left .35s}#togR{right:392px;transition:right .35s}
+#togL.moved{left:14px}#togR.moved{right:14px}
+.brand{display:flex;gap:12px;align-items:center;margin-bottom:12px}
+.logo{width:46px;height:46px;border-radius:14px;flex:none;display:grid;place-items:center;font-weight:800;font-size:22px;background:conic-gradient(from 200deg,#22d3ee,#3b82f6,#a78bfa,#f472b6,#22d3ee);color:#0b1023}
+h1{font-size:17px;margin:0;line-height:1.25}
+.brand p{margin:3px 0 0;font-size:11.5px;color:var(--mut)}
+h3{font-size:12.5px;letter-spacing:.04em;text-transform:uppercase;color:#c7d2fe;margin:18px 0 8px;display:flex;align-items:center;gap:8px}
+h3::before{content:"";width:4px;height:14px;border-radius:3px;background:linear-gradient(var(--cyan),var(--pink))}
+.lang{display:flex;background:rgba(255,255,255,.06);border-radius:12px;padding:4px;gap:4px}
+.lang button{flex:1;border:0;border-radius:9px;padding:7px;background:transparent;color:var(--mut);font-weight:600;cursor:pointer;font-family:inherit}
+.lang button.on{background:linear-gradient(90deg,#3b82f6,#8b5cf6);color:#fff}
+.mode{width:100%;display:grid;grid-template-columns:30px 1fr;grid-template-rows:auto auto;column-gap:10px;text-align:left;padding:9px 10px;margin-bottom:7px;border-radius:12px;border:1px solid var(--line);background:rgba(255,255,255,.04);color:var(--txt);cursor:pointer;font-family:inherit;transition:.2s}
+.mode:hover{background:rgba(255,255,255,.09)}
+.mode.on{border-color:transparent;background:linear-gradient(120deg,rgba(34,211,238,.28),rgba(167,139,250,.28));box-shadow:inset 0 0 0 1px rgba(167,139,250,.7)}
+.mode .n{grid-row:span 2;width:30px;height:30px;border-radius:9px;display:grid;place-items:center;background:rgba(255,255,255,.1);font-weight:800;align-self:center}
+.mode small{color:var(--mut);font-size:11.5px}
+.k{font-style:normal;font-weight:800;font-size:12.5px;padding:2px 6px;border-radius:6px;margin-right:4px;display:inline-block}
+.ka{background:rgba(34,211,238,.18);color:#67e8f9}.kb{background:rgba(244,114,182,.18);color:#f9a8d4}.kt{background:rgba(251,191,36,.2);color:#fcd34d}
+.btn{border:0;border-radius:12px;padding:11px;font-weight:700;font-size:14px;cursor:pointer;font-family:inherit;color:#fff;width:100%;transition:transform .1s}
+.btn:active{transform:scale(.97)}
+.btn.air{background:linear-gradient(90deg,#2563eb,#06b6d4)}.btn.air.off{background:linear-gradient(90deg,#475569,#334155)}
+.btn.start{background:linear-gradient(90deg,#16a34a,#22c55e);font-size:16px;margin-top:8px;box-shadow:0 6px 18px rgba(34,197,94,.35)}
+.btn.ghost{background:rgba(255,255,255,.08);border:1px solid var(--line)}
+.row{display:flex;gap:8px;margin-top:8px}
+.sw{display:flex;align-items:center;gap:10px;margin-top:10px;cursor:pointer;font-size:13.5px}
+.sw input{display:none}.sw span{width:42px;height:24px;border-radius:20px;background:#334155;position:relative;transition:.2s;flex:none}
+.sw span::after{content:"";position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:#fff;transition:.2s}
+.sw input:checked+span{background:linear-gradient(90deg,#f59e0b,#f472b6)}.sw input:checked+span::after{left:21px}
+.sl{display:grid;grid-template-columns:1fr auto;gap:4px;margin-top:10px;font-size:12.5px;color:var(--mut)}
+.sl output{color:#fff;font-weight:700}.sl input{grid-column:span 2;width:100%;accent-color:#a78bfa}
+.leds{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.led{display:flex;align-items:center;gap:8px;background:rgba(255,255,255,.05);border-radius:10px;padding:6px 9px;font-size:12.5px}
+.led i{width:10px;height:10px;border-radius:50%;background:#475569;flex:none}
+.led.on i{background:var(--green);box-shadow:0 0 10px var(--green)}
+.led b{margin-left:auto;font-weight:700;color:#cbd5e1}
+.legend{display:grid;gap:5px;font-size:12.5px}
+.legend div{display:flex;align-items:center;gap:8px}
+.legend i{width:30px;height:7px;border-radius:5px;flex:none}
+.chips{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.chip{padding:8px 12px;border-radius:12px;font-weight:800;font-size:15px;background:rgba(255,255,255,.06);border:1px solid var(--line);transition:.15s}
+.chip.A{color:#67e8f9}.chip.B{color:#f9a8d4}.chip.T{color:#fcd34d}
+.chip.act{transform:scale(1.12);color:#0b1023}
+.chip.A.act{background:#22d3ee;box-shadow:0 0 18px #22d3ee}.chip.B.act{background:#f472b6;box-shadow:0 0 18px #f472b6}.chip.T.act{background:#fbbf24;box-shadow:0 0 18px #fbbf24}
+.arr{color:#64748b}
+.stat{margin-top:10px;font-size:13px;color:#c7d2fe;display:flex;justify-content:space-between;gap:8px}
+#diag{width:100%;background:rgba(0,0,0,.25);border-radius:12px;border:1px solid var(--line)}
+.desc{font-size:13.5px;line-height:1.6;color:#dbe2ff;margin:0}
+.logic{background:rgba(0,0,0,.3);border-radius:12px;padding:10px 12px;font-family:ui-monospace,Consolas,monospace;font-size:13px;line-height:1.75;border:1px solid var(--line)}
+.ex{background:rgba(255,255,255,.05);border-radius:12px;padding:10px 12px;margin-bottom:8px;font-size:13px;line-height:1.55;border-left:3px solid #a78bfa}
+.ex b{color:#c4b5fd}
+.ex details{margin-top:6px}.ex summary{cursor:pointer;color:#67e8f9;font-weight:600}
+.ex details p{margin:6px 0 0;color:#d1fae5}
+#hint{position:fixed;bottom:14px;left:50%;transform:translateX(-50%);background:rgba(13,18,42,.85);border:1px solid var(--line);padding:8px 16px;border-radius:30px;font-size:12.5px;color:#c7d2fe;z-index:4;white-space:nowrap;max-width:90vw;overflow:hidden;text-overflow:ellipsis}
+#tip{position:fixed;pointer-events:none;z-index:10;max-width:300px;background:rgba(9,13,32,.95);border:1px solid #4f46e5;border-radius:12px;padding:10px 12px;font-size:12.5px;line-height:1.5;display:none;box-shadow:0 10px 30px rgba(0,0,0,.5)}
+#tip b{color:#a5b4fc;font-size:13.5px}#tip em{color:#fbbf24;font-style:normal}
+#err{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:20;background:#7f1d1d;color:#fff;padding:16px 20px;border-radius:14px;max-width:560px;font-size:14px;line-height:1.5;display:none;white-space:pre-wrap}
+</style>
+<script>
+window.addEventListener('error',e=>{const d=document.getElementById('err');if(d){d.style.display='block';d.textContent='เกิดข้อผิดพลาด / Error:\n'+(e.message||e.type)+'\n\nตรวจสอบการเชื่อมต่ออินเทอร์เน็ต';}},true);
+</script>
+<script type="importmap">
+{"imports":{"three":"https://unpkg.com/three@0.160.0/build/three.module.js","three/addons/":"https://unpkg.com/three@0.160.0/examples/jsm/"}}
+</script>
+</head>
+<body>
+<canvas id="c"></canvas>
+<button class="tog" id="togL">☰</button>
+<button class="tog" id="togR">ℹ</button>
+
+<aside id="left" class="panel">
+  <div class="brand"><div class="logo">P</div><div><h1 data-i18n="title"></h1><p data-i18n="subtitle"></p></div></div>
+  <div class="lang"><button data-lang="th" class="on">ไทย</button><button data-lang="en">English</button></div>
+  <h3 data-i18n="circuit"></h3>
+  <div id="modes"></div>
+  <h3 data-i18n="control"></h3>
+  <button id="btnAir" class="btn air"></button>
+  <button id="btnStart" class="btn start" data-i18n="start"></button>
+  <label class="sw"><input type="checkbox" id="chkAuto"><span></span><b data-i18n="auto"></b></label>
+  <div class="row"><button id="btnPause" class="btn ghost"></button><button id="btnReset" class="btn ghost" data-i18n="reset"></button></div>
+  <label class="sl"><span data-i18n="stroke"></span><output id="oStroke">1.2</output><input type="range" id="rStroke" min="0.5" max="3" step="0.1" value="1.2"></label>
+  <label class="sl"><span data-i18n="delay"></span><output id="oDelay">2.0</output><input type="range" id="rDelay" min="0.5" max="5" step="0.5" value="2"></label>
+  <h3 data-i18n="status"></h3>
+  <div id="leds" class="leds"></div>
+  <h3 data-i18n="legend"></h3>
+  <div class="legend">
+    <div><i style="background:#2f80ff;box-shadow:0 0 8px #2f80ff"></i><span data-i18n="lsup"></span></div>
+    <div><i style="background:#ff4d5e;box-shadow:0 0 8px #ff4d5e"></i><span data-i18n="lwork"></span></div>
+    <div><i style="background:#ffb020;box-shadow:0 0 8px #ffb020"></i><span data-i18n="lsig"></span></div>
+    <div><i style="background:#b15cff;box-shadow:0 0 8px #b15cff"></i><span data-i18n="lgrp"></span></div>
+    <div><i style="background:#d7dde8"></i><span data-i18n="lexh"></span></div>
+    <div><i style="background:#4a5568"></i><span data-i18n="lidle"></span></div>
+  </div>
+</aside>
+
+<aside id="right" class="panel">
+  <h3 data-i18n="seq"></h3>
+  <div id="chips" class="chips"></div>
+  <div class="stat"><span id="statTxt"></span><span><span data-i18n="cycles"></span>: <b id="cyc">0</b></span></div>
+  <h3 data-i18n="diagram"></h3>
+  <canvas id="diag" width="680" height="280"></canvas>
+  <h3 data-i18n="how"></h3>
+  <p id="desc" class="desc"></p>
+  <h3 data-i18n="logic"></h3>
+  <div id="logic" class="logic"></div>
+  <h3 data-i18n="ex"></h3>
+  <div id="ex"></div>
+</aside>
+<div id="hint" data-i18n="hint"></div>
+<div id="tip"></div>
+<div id="err"></div>
+
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+
+const $ = s => document.querySelector(s);
+let LANG = 'th';
+
+const S={mode:0,air:true,pA:0,pB:0,VA:0,VB:0,MEM:0,tAcc:0,start:0,auto:false,paused:false,strokeT:1.2,delay:2,cycles:0,vA:0,vB:0,time:0,gauge:0};
+let N={P0:1,P:1};
+const HIST=[];
+
+const T = {
+ th:{title:'ชุดสาธิตนิวแมติกส์ 3 มิติ',subtitle:'แผงทดลองระบบควบคุมด้วยลม',circuit:'1) เลือกวงจร',control:'2) ควบคุม',
+  airOn:'ลมหลัก: เปิด (6 bar)',airOff:'ลมหลัก: ปิด',start:'▶ START (กดเริ่ม)',auto:'ทำงานต่อเนื่อง (Continuous cycle)',pause:'⏸ หยุดชั่วคราว',resume:'▶ เล่นต่อ',reset:'↺ รีเซ็ต',
+  stroke:'เวลาชักต่อจังหวะ (วินาที)',delay:'ตั้งเวลาหน่วง T (วินาที)',status:'3) สถานะอุปกรณ์',legend:'ความหมายสีท่อลม',
+  lsup:'ลมหลัก (Supply)',lwork:'ลมทำงานเข้ากระบอกสูบ',lsig:'ลมสัญญาณควบคุม',lgrp:'สายกลุ่ม Cascade (I / II)',lexh:'ลมระบายทิ้ง (Exhaust)',lidle:'ไม่มีแรงดัน',
+  seq:'ลำดับการทำงาน',cycles:'จำนวนรอบ',diagram:'แผนภาพการเคลื่อนที่ – เวลา',how:'หลักการทำงาน',logic:'สมการควบคุม',ex:'โจทย์ฝึกหัด',answer:'ดูเฉลย',
+  hint:'กรุณาเลือกวงจรทางด้านซ้ายเพื่อแสดงอุปกรณ์ • ลากเมาส์หมุน • สกรอลล์ซูม • คลิกปุ่ม START',
+  unused:'(ไม่ได้ใช้ในวงจรนี้)',idle:'กรุณาเลือกวงจรและกด START',noair:'ไม่มีลม — เปิดลมหลักก่อน',paused:'หยุดชั่วคราว',
+  out:'ออก',in:'เข้า',group:'กลุ่ม',click:'คลิกเพื่อใช้งาน',
+  act:{'A+':'กระบอกสูบ A เคลื่อนออก','A-':'กระบอกสูบ A เคลื่อนเข้า','B+':'กระบอกสูบ B เคลื่อนออก','B-':'กระบอกสูบ B เคลื่อนเข้า','T':'กำลังหน่วงเวลา…'}},
+ en:{title:'Pneumatic Trainer 3D',subtitle:'Pneumatic control training panel',circuit:'1) Select circuit',control:'2) Control',
+  airOn:'Main air: ON (6 bar)',airOff:'Main air: OFF',start:'▶ START',auto:'Continuous cycle',pause:'⏸ Pause',resume:'▶ Resume',reset:'↺ Reset',
+  stroke:'Stroke time per step (s)',delay:'Time delay T (s)',status:'3) Device status',legend:'Tube colour legend',
+  lsup:'Main supply air',lwork:'Working air to cylinder',lsig:'Control signal air',lgrp:'Cascade group line (I / II)',lexh:'Exhaust air',lidle:'Not pressurised',
+  seq:'Motion sequence',cycles:'Cycles',diagram:'Displacement – time diagram',how:'How it works',logic:'Control logic',ex:'Exercises',answer:'Show answer',
+  hint:'Please select a circuit on the left to show devices • Drag to rotate • Scroll to zoom • Click START',
+  unused:'(not used in this circuit)',idle:'Please select a circuit & press START',noair:'No air — switch the main supply on',paused:'Paused',
+  out:'OUT',in:'IN',group:'Group',click:'Click to operate',
+  act:{'A+':'Cylinder A extending','A-':'Cylinder A retracting','B+':'Cylinder B extending','B-':'Cylinder B retracting','T':'Time delay running…'}}
+};
+
+const MODES = [
+ {id:1,seq:['A+','A-'],name:{th:'กระบอกสูบเดียว ออก-เข้าอัตโนมัติ',en:'Single cylinder, auto return'},
+  desc:{th:'กด START → วาล์ว AND ตรวจว่า A อยู่ตำแหน่งหดสุด (a0) แล้วส่งลมไปที่ pilot 14 ของวาล์ว 1V1 กระบอกสูบ A จึงเคลื่อนออก (A+). เมื่อแคมสีส้มกดลิมิตวาล์ว a1 ลมสัญญาณจะไปที่ pilot 12 ทำให้ A เคลื่อนกลับ (A−) เองโดยอัตโนมัติ',
+        en:'Press START → the AND valve checks that A is fully retracted (a0) and pilots port 14 of valve 1V1, so cylinder A extends (A+). When the orange cam actuates limit valve a1, port 12 is piloted and A retracts (A−) automatically.'},
+  logic:['A+ = START · a0','A− = a1'],
+  ex:[{q:{th:'งานตอกรหัสชิ้นงาน: กด START แล้ว A ต้องออกไปตอกและกลับเอง ถ้าถอดท่อสัญญาณจาก a1 ออก จะเกิดอะไรขึ้น?',en:'Stamping job: after START, A must extend and return by itself. What happens if the signal tube from a1 is removed?'},
+       a:{th:'A จะออกไปค้างที่ปลายระยะ เพราะไม่มีสัญญาณไปที่ pilot 12 — วาล์ว 5/2 แบบควบคุมสองด้านจะ “จำ” ตำแหน่งเดิมไว้จนกว่าจะมีสัญญาณอีกด้าน',en:'A stays extended because pilot 12 never receives a signal — a double-pilot 5/2 valve “remembers” its last position until the opposite pilot is actuated.'}},
+      {q:{th:'กระบอกสูบ Ø20 mm ก้านสูบ Ø8 mm ความดัน 6 bar จงหาแรงขาออกและขาเข้า (ไม่คิดแรงเสียดทาน)',en:'Bore Ø20 mm, rod Ø8 mm, pressure 6 bar. Find the extend and retract forces (ignore friction).'},
+       a:{th:'ขาออก: A = π·20²/4 = 314.2 mm² → F = 0.6 N/mm² × 314.2 ≈ 188 N • ขาเข้า: A = π(20²−8²)/4 = 263.9 mm² → F ≈ 158 N',en:'Extend: A = π·20²/4 = 314.2 mm² → F = 0.6 N/mm² × 314.2 ≈ 188 N • Retract: A = π(20²−8²)/4 = 263.9 mm² → F ≈ 158 N'}},
+      {q:{th:'ทำไมต้องมีวาล์ว AND ระหว่าง START กับ a0?',en:'Why is an AND valve placed between START and a0?'},
+       a:{th:'เพื่อให้เริ่มรอบใหม่ได้เฉพาะเมื่อ A หดสุดแล้ว ป้องกันคำสั่ง A+ ซ้อนกับ A− โดยเฉพาะในโหมดทำงานต่อเนื่อง',en:'So a new cycle can only start once A is fully retracted, preventing A+ from overlapping A− — especially in continuous-cycle mode.'}}]},
+ {id:2,seq:['A+','B+','A-','B-'],name:{th:'สองกระบอกสูบ (ไม่มีสัญญาณซ้อน)',en:'Two cylinders (no signal overlap)'},
+  desc:{th:'เป็นลำดับพื้นฐานที่ไม่มีสัญญาณซ้อน (signal overlap) จึงต่อวงจรตรงได้เลย ลิมิตวาล์วที่ถูกกดตอนจบแต่ละขั้นจะสั่งขั้นถัดไปทันที: a1 สั่ง B+, b1 สั่ง A−, a0 สั่ง B− และ START·b0 เริ่มรอบใหม่',
+        en:'A basic sequence with no signal overlap, so it can be wired directly. The limit valve actuated at the end of each step triggers the next one: a1 → B+, b1 → A−, a0 → B−, and START·b0 starts a new cycle.'},
+  logic:['A+ = START · b0','B+ = a1','A− = b1','B− = a0'],
+  ex:[{q:{th:'งานป้อนและยึดชิ้นงาน: A ดันชิ้นงานเข้าที่ → B ยึด → A ถอย → B ปลด จงระบุว่าลิมิตวาล์วตัวใดสั่งแต่ละขั้น',en:'Feed & clamp: A pushes the part in → B clamps → A returns → B releases. Which limit valve triggers each step?'},
+       a:{th:'A+ ← START·b0 • B+ ← a1 • A− ← b1 • B− ← a0',en:'A+ ← START·b0 • B+ ← a1 • A− ← b1 • B− ← a0'}},
+      {q:{th:'ถ้าสลับท่อที่ pilot 14 และ 12 ของวาล์ว 2V1 จะเกิดอะไรขึ้น?',en:'What happens if the tubes on pilots 14 and 12 of valve 2V1 are swapped?'},
+       a:{th:'เมื่อ A ออกสุด a1 จะสั่งให้ B หด (ซึ่งหดอยู่แล้ว) B จึงไม่ออก b1 ไม่ถูกกด ระบบค้างหลังขั้นที่ 1',en:'When A is out, a1 commands B to retract (it already is), so B never extends, b1 is never actuated and the system stops after step 1.'}},
+      {q:{th:'ตอนเริ่มต้น a0 ถูกกดอยู่ (สั่ง B−) จะขัดกับคำสั่งอื่นหรือไม่?',en:'At the start a0 is actuated (B− command). Does it conflict with any other command?'},
+       a:{th:'ไม่ขัด เพราะคำสั่ง B+ มาจาก a1 ซึ่งยังไม่ทำงาน และ a0 จะหลุดทันทีที่ A เริ่มออก ก่อนที่ a1 จะถูกกด',en:'No. B+ comes from a1, which is not yet actuated, and a0 releases as soon as A starts moving — before a1 is reached.'}}]},
+ {id:3,seq:['A+','B+','T','A-','B-'],name:{th:'หน่วงเวลาก่อน A กลับ',en:'Delay before A returns'},
+  desc:{th:'เพิ่มวาล์วหน่วงเวลา (NC) ระหว่าง b1 กับ pilot 12 ของ 1V1: เมื่อ B ออกสุด ลมจาก b1 จะค่อยๆ เติมถังลมเล็กผ่านวาล์วปรับอัตราไหล เมื่อความดันถึงค่าที่ตั้งไว้ วาล์ว 3/2 ภายในจะเปิดและสั่ง A− หลังผ่านไป T วินาที (ระหว่างนั้นทั้ง A และ B ค้างอยู่ตำแหน่งออก)',
+        en:'A normally-closed time delay valve is inserted between b1 and pilot 12 of 1V1. When B is out, air from b1 slowly fills a small reservoir through a flow control; once the set pressure is reached, the internal 3/2 valve opens and commands A− after T seconds (both cylinders hold their extended position meanwhile).'},
+  logic:['A+ = START · b0','B+ = a1','A− = T(b1)   ⟵ หน่วง / delay T','B− = a0'],
+  ex:[{q:{th:'งานอัดกาว: ต้องกดชิ้นงานค้างไว้ 3 วินาทีก่อนที่ A จะถอย ให้ตั้งเวลาหน่วงเป็น 3 s แล้วสังเกตช่วงแถบสีเหลืองในแผนภาพ',en:'Glue press: the part must be held for 3 s before A returns. Set T = 3 s and observe the yellow band in the diagram.'},
+       a:{th:'ช่วง T จะยาว 3 s อยู่ระหว่าง B+ กับ A− โดยทั้งสองกระบอกสูบค้างตำแหน่งออกตลอดช่วงหน่วง',en:'The T band lasts 3 s between B+ and A−; both cylinders stay extended during the delay.'}},
+      {q:{th:'ถ้าเวลาชักแต่ละจังหวะ 1 s และหน่วงเวลา 2 s เวลาต่อรอบประมาณเท่าใด?',en:'With 1 s per stroke and T = 2 s, what is the approximate cycle time?'},
+       a:{th:'4 จังหวะ × 1 s + 2 s = 6 s (ประมาณ 10 รอบ/นาที)',en:'4 strokes × 1 s + 2 s = 6 s (about 10 cycles/min)'}},
+      {q:{th:'ถ้าหมุนปุ่มปรับของวาล์วหน่วงเวลาให้ลมไหลน้อยลง เวลาหน่วงจะเพิ่มหรือลด เพราะอะไร?',en:'If the flow control of the timer is closed further, does the delay increase or decrease? Why?'},
+       a:{th:'เวลาหน่วงเพิ่มขึ้น เพราะถังลมเล็กเติมลมช้าลง จึงใช้เวลานานกว่าความดันจะถึงค่าที่ทำให้วาล์วเปิด',en:'It increases — the reservoir fills more slowly, so it takes longer to reach the switching pressure.'}}]},
+ {id:4,seq:['A+','B+','A-','T','B-'],name:{th:'หน่วงเวลาก่อน B กลับ',en:'Delay before B returns'},
+  desc:{th:'หน่วงเวลาหลังจาก A หดสุด ก่อนที่ B จะหด: วาล์วหน่วงเวลารับสัญญาณจาก a0 (ช่อง 12) แล้วจ่ายสัญญาณออก (ช่อง 2) ไปที่ pilot 12 ของวาล์ว 2V1',
+        en:'A delay after A has retracted and before B retracts: the timer receives its control signal from a0 (port 12) and its output (port 2) pilots port 12 of valve 2V1.'},
+  logic:['A+ = START · b0','B+ = a1','A− = b1','B− = T(a0)   ⟵ หน่วง / delay T'],
+  ex:[{q:{th:'งานระบายความร้อน: B จับชิ้นงานไว้ หลังหัวกด A ถอยออกแล้วให้รอ 2 s ก่อนปลด B จงบอกว่าต่อวาล์วหน่วงเวลาอย่างไร',en:'Cooling: B holds the part; after press head A returns, wait 2 s before releasing B. How is the timer connected?'},
+       a:{th:'ช่อง 12 (สัญญาณเข้า) ← a0 • ช่อง 2 (สัญญาณออก) → pilot 12 ของ 2V1 • ช่อง 1 (ลมป้อน) ← แท่งกระจายลม',en:'Port 12 (control) ← a0 • port 2 (output) → pilot 12 of 2V1 • port 1 (supply) ← distributor'}},
+      {q:{th:'ขณะเครื่องหยุดพัก ทำไมวาล์วหน่วงเวลามีสัญญาณออกทั้งที่ไม่ได้กด START? อันตรายหรือไม่?',en:'At rest, why does the timer output a signal even without START? Is it a problem?'},
+       a:{th:'เพราะ a0 ถูกกดตลอดขณะพัก จึงสั่ง B− ค้างไว้ แต่ B หดอยู่แล้วจึงไม่มีผล และเมื่อ A เริ่มออก a0 หลุด ตัวตั้งเวลาก็รีเซ็ตทันที',en:'a0 is actuated at rest, so B− is commanded, but B is already retracted — no effect. When A starts, a0 releases and the timer resets immediately.'}},
+      {q:{th:'เปรียบเทียบเวลาต่อรอบกับวงจร A+ B+ T A− B− เมื่อใช้เวลาหน่วงเท่ากัน',en:'Compare the cycle time with A+ B+ T A− B− for the same delay.'},
+       a:{th:'เท่ากัน (4 จังหวะ + T) ต่างกันแค่ตำแหน่งที่หน่วงในลำดับ',en:'Identical (4 strokes + T); only the position of the delay in the sequence differs.'}}]},
+ {id:5,seq:['A+','B+','B-','A-'],name:{th:'Cascade 2 กลุ่ม (มีสัญญาณซ้อน)',en:'2-group cascade (signal overlap)'},
+  desc:{th:'ลำดับนี้มี “สัญญาณซ้อน”: ถ้าต่อตรง b0 (สั่ง A−) จะถูกกดค้างตั้งแต่เริ่ม ทำให้สั่ง A+ ไม่ได้ และ a1 (สั่ง B+) ยังค้างอยู่ตอนต้องการ B−. แก้ด้วยวิธี Cascade: แบ่งกลุ่ม I = A+ B+ และกลุ่ม II = B− A− ใช้วาล์ว 5/2 (0V2) จ่ายลมให้สายกลุ่มทีละสาย และป้อนลมให้ a1 จากสาย I, ให้ b0 จากสาย II',
+        en:'This sequence has signal overlap: wired directly, b0 (A− command) is active from the start so A+ cannot happen, and a1 (B+ command) is still active when B− is needed. Solution — cascade: Group I = A+ B+, Group II = B− A−. A 5/2 valve (0V2) powers one group line at a time; a1 is fed from line I and b0 from line II.'},
+  logic:['Group I  ← START · a0','Group II ← b1','A+ = I','B+ = I · a1','B− = II','A− = II · b0'],
+  ex:[{q:{th:'งานจับยึดและเจาะ: A จับยึดชิ้นงาน → B เจาะ → B ถอยดอกสว่าน → A ปลด จงเขียนลำดับและแบ่งกลุ่ม',en:'Clamp & drill: A clamps → B drills → B retracts → A releases. Write the sequence and split it into groups.'},
+       a:{th:'A+ B+ | B− A− → 2 กลุ่ม (ตัวอักษรเดียวกันห้ามอยู่กลุ่มเดียวกัน: B+ กับ B− ต้องแยกกลุ่ม)',en:'A+ B+ | B− A− → 2 groups (the same letter may not appear twice in one group: B+ and B− must be separated)'}},
+      {q:{th:'ถ้าต่อตรงโดยไม่ใช้ Cascade จะเกิดสัญญาณซ้อนที่จุดใด?',en:'Where does signal overlap occur if wired directly without cascade?'},
+       a:{th:'จุดที่ 1: ตอนเริ่ม b0 สั่ง A− ค้าง ขัดกับ A+ • จุดที่ 2: ตอน B ออกสุด a1 ยังสั่ง B+ ค้าง ขัดกับ B− จาก b1',en:'1) At the start b0 holds A−, blocking A+ • 2) When B is out, a1 still holds B+, blocking B− from b1'}},
+      {q:{th:'วิธี Cascade ต้องใช้วาล์วเลือกกลุ่มกี่ตัว คิดอย่างไร?',en:'How many group (memory) valves does a cascade need?'},
+       a:{th:'จำนวนวาล์ว = จำนวนกลุ่ม − 1 → 2 กลุ่ม ใช้ 1 ตัว (0V2)',en:'Number of valves = number of groups − 1 → 2 groups need 1 valve (0V2)'}}]}
+];
+
+const INFO={
+ A:{th:['กระบอกสูบ A (1A1)','กระบอกสูบทำงานสองทาง (double-acting) ใช้ลมดันทั้งจังหวะออก (A+) และจังหวะเข้า (A−) • ลูกสูบ Ø20 mm • แคมสีส้มที่ปลายก้านสูบใช้กดลิมิตวาล์ว'],en:['Cylinder A (1A1)','Double-acting cylinder: air drives both extend (A+) and retract (A−) strokes • Ø20 mm bore • the orange cam on the rod end actuates the limit valves']},
+ B:{th:['กระบอกสูบ B (2A1)','กระบอกสูบทำงานสองทาง (double-acting) • ใช้ในวงจรสองกระบอกสูบ'],en:['Cylinder B (2A1)','Double-acting cylinder used in the two-cylinder circuits']},
+ VA:{th:['วาล์ว 5/2 ควบคุมด้วยลมสองด้าน (1V1)','วาล์วกำลังจ่ายลมให้กระบอกสูบ A • ลมที่ช่อง 14 → A+ • ลมที่ช่อง 12 → A− • จำตำแหน่งสุดท้ายได้ (memory)'],en:['5/2-way double pilot valve (1V1)','Power valve for cylinder A • signal at 14 → A+ • signal at 12 → A− • keeps its last position (memory)']},
+ VB:{th:['วาล์ว 5/2 ควบคุมด้วยลมสองด้าน (2V1)','วาล์วกำลังจ่ายลมให้กระบอกสูบ B • ช่อง 14 → B+ • ช่อง 12 → B−'],en:['5/2-way double pilot valve (2V1)','Power valve for cylinder B • 14 → B+ • 12 → B−']},
+ a0:{th:['ลิมิตวาล์ว a0 (1S2)','วาล์ว 3/2 ปกติปิด แบบลูกกลิ้ง • ถูกกดเมื่อ A หดสุด'],en:['Limit valve a0 (1S2)','3/2-way NC roller lever valve • actuated when A is fully retracted']},
+ a1:{th:['ลิมิตวาล์ว a1 (1S3)','วาล์ว 3/2 ปกติปิด แบบลูกกลิ้ง • ถูกกดเมื่อ A ออกสุด'],en:['Limit valve a1 (1S3)','3/2-way NC roller lever valve • actuated when A is fully extended']},
+ b0:{th:['ลิมิตวาล์ว b0 (2S1)','วาล์ว 3/2 ปกติปิด แบบลูกกลิ้ง • ถูกกดเมื่อ B หดสุด'],en:['Limit valve b0 (2S1)','3/2-way NC roller lever valve • actuated when B is fully retracted']},
+ b1:{th:['ลิมิตวาล์ว b1 (2S2)','วาล์ว 3/2 ปกติปิด แบบลูกกลิ้ง • ถูกกดเมื่อ B ออกสุด'],en:['Limit valve b1 (2S2)','3/2-way NC roller lever valve • actuated when B is fully extended']},
+ START:{th:['ปุ่มกด START (1S1)','วาล์ว 3/2 ปกติปิด แบบปุ่มกด • คลิกปุ่มสีเขียวเพื่อเริ่มทำงาน'],en:['START push button (1S1)','3/2-way NC push-button valve • click the green button to start']},
+ AND:{th:['วาล์ว AND (1V2)','วาล์วความดันสองทาง (two-pressure valve) • ให้สัญญาณออกเมื่อมีลมเข้าทั้งสองช่องพร้อมกัน'],en:['AND valve (1V2)','Two-pressure valve • outputs a signal only when both inputs are pressurised']},
+ TIMER:{th:['วาล์วหน่วงเวลา','วาล์วปรับอัตราไหลทางเดียว + ถังลมเล็ก + วาล์ว 3/2 NC • จ่ายสัญญาณออกเมื่อสัญญาณเข้าค้างครบเวลาที่ตั้ง'],en:['Time delay valve','One-way flow control + small reservoir + 3/2 NC valve • outputs a signal after the input has been present for the set time']},
+ MEM:{th:['วาล์วเลือกกลุ่ม Cascade (0V2)','วาล์ว 5/2 สองด้าน จ่ายลมให้สายกลุ่ม I (ช่อง 4) หรือสายกลุ่ม II (ช่อง 2) ทีละสาย เพื่อตัดสัญญาณซ้อน'],en:['Cascade group valve (0V2)','5/2 double pilot valve that powers group line I (port 4) or II (port 2), one at a time, to eliminate signal overlap']},
+ FRL:{th:['ชุดปรับปรุงคุณภาพลม (0Z1)','กรองลม ดักน้ำ และปรับความดัน พร้อมเกจ • ตั้งความดันใช้งาน 6 bar'],en:['Service unit (0Z1)','Filter, water separator and pressure regulator with gauge • set to 6 bar']},
+ ONOFF:{th:['วาล์วเปิด-ปิดลมหลัก (0V1)','วาล์วเลื่อน 3/2 • คลิกเพื่อเปิด/ปิดลมเข้าระบบ'],en:['Main on/off valve (0V1)','3/2-way hand slide valve • click to switch the air on/off']},
+ MAN:{th:['แท่งกระจายลม (0Z2)','กระจายลมหลักไปยังอุปกรณ์ได้ 8 ทาง'],en:['Distributor block (0Z2)','Distributes the main supply to up to 8 devices']}
+};
+
+/* ========== CIRCUITS (tube lists) ========== */
+const CYL_A=[['VA.4','A.cap','work','A4'],['VA.2','A.head','work','A2']];
+const CYL_B=[['VB.4','B.cap','work','B4'],['VB.2','B.head','work','B2']];
+const BASE2=[['MAN.o0','VA.1','sup','P'],['MAN.o1','VB.1','sup','P'],['MAN.o2','START.1','sup','P'],['MAN.o3','a0.1','sup','P'],['MAN.o4','a1.1','sup','P'],['MAN.o5','b0.1','sup','P'],['MAN.o6','b1.1','sup','P'],...CYL_A,...CYL_B,
+ ['START.2','AND.x','sig','S'],['b0.2','AND.y','sig','b0'],['AND.out','VA.14','sig','AND'],['a1.2','VB.14','sig','a1']];
+const CONN={
+ 1:[['MAN.o0','VA.1','sup','P'],['MAN.o1','START.1','sup','P'],['MAN.o2','a0.1','sup','P'],['MAN.o3','a1.1','sup','P'],...CYL_A,
+    ['START.2','AND.x','sig','S'],['a0.2','AND.y','sig','a0'],['AND.out','VA.14','sig','AND'],['a1.2','VA.12','sig','a1']],
+ 2:[...BASE2,['b1.2','VA.12','sig','b1'],['a0.2','VB.12','sig','a0']],
+ 3:[...BASE2,['MAN.o7','TIMER.1','sup','P'],['b1.2','TIMER.12','sig','b1'],['TIMER.2','VA.12','sig','T'],['a0.2','VB.12','sig','a0']],
+ 4:[...BASE2,['MAN.o7','TIMER.1','sup','P'],['b1.2','VA.12','sig','b1'],['a0.2','TIMER.12','sig','a0'],['TIMER.2','VB.12','sig','T']],
+ 5:[['MAN.o0','VA.1','sup','P'],['MAN.o1','VB.1','sup','P'],['MAN.o2','MEM.1','sup','P'],['MAN.o3','START.1','sup','P'],['MAN.o4','a0.1','sup','P'],['MAN.o5','b1.1','sup','P'],...CYL_A,...CYL_B,
+    ['MEM.4','VA.14','grp','S1'],['MEM.4','a1.1','grp','S1'],['MEM.2','VB.12','grp','S2'],['MEM.2','b0.1','grp','S2'],
+    ['a1.2','VB.14','sig','a1'],['b0.2','VA.12','sig','b0'],['b1.2','MEM.12','sig','b1'],
+    ['START.2','AND.x','sig','S'],['a0.2','AND.y','sig','a0'],['AND.out','MEM.14','sig','AND']]
+};
+const USED={
+ 1:['A','VA','a0','a1','START','AND','FRL','ONOFF','MAN'],
+ 2:['A','B','VA','VB','a0','a1','b0','b1','START','AND','FRL','ONOFF','MAN'],
+ 3:['A','B','VA','VB','a0','a1','b0','b1','START','AND','TIMER','FRL','ONOFF','MAN'],
+ 4:['A','B','VA','VB','a0','a1','b0','b1','START','AND','TIMER','FRL','ONOFF','MAN'],
+ 5:['A','B','VA','VB','a0','a1','b0','b1','START','AND','MEM','FRL','ONOFF','MAN']
+};
+
+/* ========== RENDERER / SCENE (Brighter & clearer lighting) ========== */
+const canvas=$('#c');
+const renderer=new THREE.WebGLRenderer({canvas,antialias:true,alpha:true});
+renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+renderer.outputColorSpace=THREE.SRGBColorSpace;
+renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.2; // เพิ่มความสว่างรวม
+renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+const scene=new THREE.Scene();
+const pmrem=new THREE.PMREMGenerator(renderer);
+scene.environment=pmrem.fromScene(new RoomEnvironment(),0.08).texture;
+const camera=new THREE.PerspectiveCamera(38,innerWidth/innerHeight,0.1,200);
+camera.position.set(0,1.6,18);
+const controls=new OrbitControls(camera,renderer.domElement);
+controls.target.set(0,-0.2,0);controls.enableDamping=true;controls.minDistance=4;controls.maxDistance=34;
+controls.maxPolarAngle=Math.PI*0.62;controls.minAzimuthAngle=-1.2;controls.maxAzimuthAngle=1.2;
+
+// เพิ่มไฟให้สว่าง ชัดเจนทุกมุมมอง
+scene.add(new THREE.HemisphereLight(0xffffff,0x3a4070,0.8));
+const sun=new THREE.DirectionalLight(0xffffff,1.8);sun.position.set(6,10,14);sun.castShadow=true;
+sun.shadow.mapSize.set(2048,2048);Object.assign(sun.shadow.camera,{left:-12,right:12,top:9,bottom:-9,near:1,far:40});
+sun.shadow.bias=-0.0004;sun.shadow.normalBias=0.02;scene.add(sun);
+const fill1=new THREE.DirectionalLight(0x818cf8,0.7);fill1.position.set(-10,4,10);scene.add(fill1);
+const fill2=new THREE.DirectionalLight(0x38bdf8,0.5);fill2.position.set(0,-8,8);scene.add(fill2);
+
+/* ========== HELPERS ========== */
+const TZ=0.2;
+const F=(w,s)=>`${w} ${s}px Inter, "IBM Plex Sans Thai", sans-serif`;
+const M=(color,m=0.2,r=0.4,extra={})=>new THREE.MeshStandardMaterial(Object.assign({color,metalness:m,roughness:r},extra));
+const rbox=(w,h,d,r=0.04)=>new RoundedBoxGeometry(w,h,d,3,r);
+const clamp=v=>Math.max(0,Math.min(1,v));
+function mesh(geo,mat,x=0,y=0,z=0,parent=scene){const o=new THREE.Mesh(geo,mat);o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;parent.add(o);return o;}
+const dark=()=>M(0x323842,.3,.5), silver=()=>M(0xd8e0e8,.6,.25), fblue=()=>M(0x2563eb,.3,.3);
+function rr(ctx,x,y,w,h,r){ctx.beginPath();ctx.moveTo(x+r,y);ctx.arcTo(x+w,y,x+w,y+h,r);ctx.arcTo(x+w,y+h,x,y+h,r);ctx.arcTo(x,y+h,x,y,r);ctx.arcTo(x,y,x+w,y,r);ctx.closePath();}
+function makePlate(w,h,px=512){const cv=document.createElement('canvas');cv.width=px;cv.height=Math.round(px*h/w);const ctx=cv.getContext('2d');
+ const tex=new THREE.CanvasTexture(cv);tex.colorSpace=THREE.SRGBColorSpace;tex.anisotropy=8;
+ const m=new THREE.Mesh(new THREE.PlaneGeometry(w,h),new THREE.MeshBasicMaterial({map:tex,transparent:true,toneMapped:false}));return{cv,ctx,tex,mesh:m};}
+function plateBg(ctx,W,H,bg='#ffffff',bd='#2563eb'){ctx.clearRect(0,0,W,H);rr(ctx,3,3,W-6,H-6,Math.min(W,H)*.12);ctx.fillStyle=bg;ctx.fill();ctx.lineWidth=5;ctx.strokeStyle=bd;ctx.stroke();}
+function arrow(ctx,x1,y1,x2,y2){ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x2,y2);ctx.stroke();const a=Math.atan2(y2-y1,x2-x1);ctx.beginPath();ctx.moveTo(x2,y2);ctx.lineTo(x2-15*Math.cos(a-.4),y2-15*Math.sin(a-.4));ctx.lineTo(x2-15*Math.cos(a+.4),y2-15*Math.sin(a+.4));ctx.closePath();ctx.fill();}
+function blockT(ctx,x,yb){ctx.beginPath();ctx.moveTo(x,yb);ctx.lineTo(x,yb-18);ctx.moveTo(x-10,yb-18);ctx.lineTo(x+10,yb-18);ctx.stroke();}
+function tri(ctx,x,y,s,on){ctx.fillStyle=on?'#f59e0b':'#64748b';ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x+s*26,y-15);ctx.lineTo(x+s*26,y+15);ctx.closePath();ctx.fill();
+ ctx.setLineDash([6,5]);ctx.strokeStyle=ctx.fillStyle;ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(x+s*26,y);ctx.lineTo(x+s*48,y);ctx.stroke();ctx.setLineDash([]);}
+function setLed(m,on,col){m.material.color.setHex(on?col:0x475569);m.material.emissive.setHex(on?col:0);m.material.emissiveIntensity=on?2.0:0;}
+const REDRAW=[];
+
+/* ========== TRAINING PANEL (Board base) ========== */
+const PCY=-0.2,PW=17,PH=10.5;
+mesh(new THREE.BoxGeometry(PW,PH,0.3),M(0xd8e2ec,.6,.3),0,PCY,-0.15);
+for(let y=PCY-PH/2+0.25;y<PCY+PH/2-0.1;y+=0.5){const s=mesh(new THREE.BoxGeometry(PW-0.6,0.06,0.02),M(0x94a3b8,.5,.5),0,y,0.005);s.castShadow=false;}
+const frameM=M(0x64748b,.7,.3);
+mesh(new THREE.BoxGeometry(PW+0.4,0.3,0.4),frameM,0,PCY+PH/2+0.15,-0.05);mesh(new THREE.BoxGeometry(PW+0.4,0.3,0.4),frameM,0,PCY-PH/2-0.15,-0.05);
+mesh(new THREE.BoxGeometry(0.3,PH,0.4),frameM,-PW/2-0.05,PCY,-0.05);mesh(new THREE.BoxGeometry(0.3,PH,0.4),frameM,PW/2+0.05,PCY,-0.05);
+for(const s of[-1,1]){mesh(new THREE.BoxGeometry(0.35,2.3,0.35),frameM,s*7.4,-6.6,-0.3);mesh(new THREE.BoxGeometry(1.2,0.1,2.2),M(0x334155,.5,.5),s*7.4,-7.75,-0.3);}
+const table=mesh(new THREE.PlaneGeometry(60,40),M(0x0f172a,.1,.9),0,-7.8,0);table.rotation.x=-Math.PI/2;
+
+const COMPS={},PORTS={};
+const fitGeo=new THREE.CylinderGeometry(0.048,0.048,0.12,16),ringGeo=new THREE.CylinderGeometry(0.066,0.066,0.035,16);
+function comp(key,x,y){const g=new THREE.Group();g.position.set(x,y,0);g.userData.key=key;scene.add(g);COMPS[key]={key,g,x,y};return g;}
+function port(key,name,lx,ly,gut,dir){const c=COMPS[key];mesh(fitGeo,M(0xe2e8f0,.8,.2),lx,ly+dir*0.06,TZ,c.g);mesh(ringGeo,M(0x2563eb,.2,.4),lx,ly+dir*0.11,TZ,c.g);
+ PORTS[key+'.'+name]={x:c.x+lx,y:c.y+ly+dir*0.13,g:gut};}
+function hport(g,lx,ly,dir){const f=mesh(fitGeo,M(0xe2e8f0,.8,.2),lx+dir*0.06,ly,TZ,g);f.rotation.z=Math.PI/2;const r=mesh(ringGeo,M(0x2563eb,.2,.4),lx+dir*0.11,ly,TZ,g);r.rotation.z=Math.PI/2;}
+
+function sticker(t1,t2,col,w,h,x,y){const p=makePlate(w,h,1024);p.mesh.position.set(x,y,0.012);scene.add(p.mesh);
+ const draw=()=>{const{ctx,cv}=p,W=cv.width,H=cv.height;ctx.clearRect(0,0,W,H);rr(ctx,2,2,W-4,H-4,H*.45);ctx.fillStyle='rgba(15,23,42,.92)';ctx.fill();
+  ctx.fillStyle=col;ctx.beginPath();ctx.arc(H*.55,H/2,H*.2,0,7);ctx.fill();ctx.textBaseline='middle';ctx.fillStyle='#fff';ctx.font=F(700,Math.round(H*.44));ctx.fillText(t1,H*.95,H/2+2);
+  const w1=ctx.measureText(t1).width;ctx.fillStyle='#e2e8f0';ctx.font=F(500,Math.round(H*.38));ctx.fillText(t2,H*.95+w1+22,H/2+2);p.tex.needsUpdate=true;};
+ draw();REDRAW.push(draw);}
+
+/* ---------- double-acting cylinder ---------- */
+function cylinder(key,x,y,col){
+ const g=comp(key,x,y),Z=0.5;
+ for(const s of[-1,1])mesh(rbox(.26,.7,.36,.03),M(0x94a3b8,.6,.3),s*1.35,0,.18,g);
+ const capM=M(0xe2e8f0,.8,.2);mesh(rbox(.3,.86,.86,.08),capM,-1.35,0,Z,g);mesh(rbox(.3,.86,.86,.08),capM,1.35,0,Z,g);
+ for(const[dy,dz]of[[.36,.36],[-.36,.36],[.36,-.36],[-.36,-.36]]){const t=mesh(new THREE.CylinderGeometry(.022,.022,2.42,8),M(0xcbd5e1,.9,.2),0,dy,Z+dz,g);t.rotation.z=Math.PI/2;}
+ const barrel=new THREE.Mesh(new THREE.CylinderGeometry(.36,.36,2.42,48,1,true),new THREE.MeshPhysicalMaterial({color:0xe0f2ff,roughness:.05,transparent:true,opacity:.3,side:THREE.DoubleSide,clearcoat:1}));
+ barrel.rotation.z=Math.PI/2;barrel.position.z=Z;g.add(barrel);
+ const chGeo=new THREE.CylinderGeometry(.33,.33,1,32);chGeo.rotateZ(Math.PI/2);
+ const capCh=new THREE.Mesh(chGeo,M(0x93c5fd,0,.4,{transparent:true,opacity:.4}));capCh.position.z=Z;g.add(capCh);
+ const rodCh=new THREE.Mesh(chGeo,M(0x93c5fd,0,.4,{transparent:true,opacity:.4}));rodCh.position.z=Z;g.add(rodCh);
+ const pg=new THREE.CylinderGeometry(.34,.34,.2,32);pg.rotateZ(Math.PI/2);const piston=mesh(pg,M(0x1e293b,.5,.4),0,0,Z,g);
+ const sg=new THREE.CylinderGeometry(.345,.345,.05,32);sg.rotateZ(Math.PI/2);mesh(sg,M(col,.2,.5),0,0,0,piston);
+ const rg=new THREE.CylinderGeometry(.075,.075,1,20);rg.rotateZ(Math.PI/2);const rod=mesh(rg,M(0xf8fafc,1,.1),0,0,Z,g);
+ const tip=new THREE.Group();g.add(tip);
+ const nut=mesh(new THREE.CylinderGeometry(.11,.11,.12,6),M(0x94a3b8,.9,.3),0,0,Z,tip);nut.rotation.z=Math.PI/2;
+ mesh(rbox(.16,.66,.3,.03),M(0xf59e0b,.3,.45),.04,-.32,.38,tip);
+ port(key,'cap',-1.35,-.43,1,-1);port(key,'head',1.35,-.43,1,-1);
+ const c=COMPS[key];
+ const chamber=(m,v)=>{if(v>0){m.material.color.setHex(0xff4d5e);m.material.emissive.setHex(0xff2040);m.material.emissiveIntensity=.5;m.material.opacity=.8;}
+  else{m.material.color.setHex(0x93c5fd);m.material.emissive.setHex(0);m.material.opacity=.35;}};
+ c.update=(p,v4,v2)=>{const ps=-1.05+p*1.8;piston.position.x=ps;const L1=ps-.1+1.2;capCh.scale.x=Math.max(L1,.001);capCh.position.x=-1.2+L1/2;
+  const L2=1.2-(ps+.1);rodCh.scale.x=Math.max(L2,.001);rodCh.position.x=ps+.1+L2/2;const tx=1.9+p*1.8;rod.scale.x=tx-ps;rod.position.x=(tx+ps)/2;tip.position.x=tx;chamber(capCh,v4);chamber(rodCh,v2);};
+ c.update(0,0,0);
+}
+/* ---------- 5/2 valve ---------- */
+function draw52(p,tag,sub,state,p14,p12){
+ const{ctx,cv,tex}=p,W=cv.width,H=cv.height;plateBg(ctx,W,H);
+ ctx.textBaseline='alphabetic';ctx.textAlign='left';ctx.fillStyle='#0f172a';ctx.font=F(800,40);ctx.fillText(tag,22,52);
+ ctx.font=F(600,21);ctx.fillStyle='#475569';ctx.fillText('5/2 · '+sub,22,80);
+ const bw=104,bh=84,bx=W/2-bw+52,by=112;
+ for(let i=0;i<2;i++){const x=bx+i*bw,act=(i===0&&state===1)||(i===1&&state===0);
+  ctx.fillStyle=act?'#bbf7d0':'#ffffff';ctx.fillRect(x,by,bw,bh);ctx.lineWidth=4;ctx.strokeStyle='#0f172a';ctx.strokeRect(x,by,bw,bh);
+  ctx.strokeStyle=ctx.fillStyle=act?'#15803d':'#334155';const X=f=>x+f*bw,B=by+bh;
+  if(i===0){arrow(ctx,X(.5),B,X(.3),by);arrow(ctx,X(.7),by,X(.8),B);blockT(ctx,X(.2),B);}
+  else{arrow(ctx,X(.5),B,X(.7),by);arrow(ctx,X(.3),by,X(.2),B);blockT(ctx,X(.8),B);}}
+ tri(ctx,bx-4,by+bh/2,-1,p14);tri(ctx,bx+2*bw+4,by+bh/2,1,p12);
+ ctx.fillStyle='#334155';ctx.font=F(700,20);ctx.textAlign='center';ctx.fillText('14',bx-34,by-8);ctx.fillText('12',bx+2*bw+34,by-8);
+ const ab=state===1?bx:bx+bw;ctx.fillText('4',ab+.3*bw,by-8);ctx.fillText('2',ab+.7*bw,by-8);
+ ctx.fillText('5',ab+.2*bw,by+bh+24);ctx.fillText('1',ab+.5*bw,by+bh+24);ctx.fillText('3',ab+.8*bw,by+bh+24);ctx.textAlign='left';tex.needsUpdate=true;}
+function valve52(key,x,y,tag,sub,gTop,gBot){
+ const g=comp(key,x,y);
+ mesh(rbox(1.95,.72,.08,.03),dark(),0,0,.04,g);mesh(rbox(1.25,.6,.42,.05),silver(),0,0,.29,g);
+ for(const s of[-1,1])mesh(rbox(.3,.5,.38,.05),fblue(),s*.78,0,.27,g);
+ for(const s of[-1,1])mesh(new THREE.CylinderGeometry(.055,.055,.16,12),M(0x475569,.2,.9),s*.3,-.38,TZ,g);
+ const plate=makePlate(1.12,.5,512);plate.mesh.position.set(0,0,.502);g.add(plate.mesh);
+ const led14=mesh(new THREE.SphereGeometry(.045,16,12),M(0x475569,0,.4),-.78,.13,.47,g);
+ const led12=mesh(new THREE.SphereGeometry(.045,16,12),M(0x475569,0,.4),.78,.13,.47,g);
+ port(key,'4',-.25,.3,gTop,1);port(key,'2',.25,.3,gTop,1);port(key,'1',0,-.3,gBot,-1);port(key,'14',-.78,-.25,gBot,-1);port(key,'12',.78,-.25,gBot,-1);
+ const c=COMPS[key];c.last='';
+ c.draw=(st,a,b,force)=>{const k=st+'|'+a+'|'+b;if(k===c.last&&!force)return;c.last=k;draw52(plate,tag,sub,st,a,b);setLed(led14,a,0xf59e0b);setLed(led12,b,0xf59e0b);};
+ c.draw(0,0,0,true);REDRAW.push(()=>c.draw(0,0,0,true));
+}
+/* ---------- roller limit valve ---------- */
+function limitValve(key,x,y,label,tag){
+ const g=comp(key,x,y);
+ mesh(rbox(.6,.62,.08,.03),dark(),0,0,.04,g);mesh(rbox(.46,.5,.4,.05),silver(),0,0,.28,g);
+ const plate=makePlate(.4,.3,256);plate.mesh.position.set(0,-.05,.485);g.add(plate.mesh);
+ const lever=new THREE.Group();lever.position.set(0,.25,.3);g.add(lever);
+ mesh(new THREE.BoxGeometry(.07,.13,.07),fblue(),0,.06,0,lever);
+ const roller=mesh(new THREE.CylinderGeometry(.08,.08,.08,20),M(0x1e293b,.3,.5),0,.17,0,lever);roller.rotation.x=Math.PI/2;
+ const led=mesh(new THREE.SphereGeometry(.04,12,10),M(0x475569,0,.4),.16,.17,.49,g);
+ mesh(new THREE.CylinderGeometry(.04,.04,.1,10),M(0x475569,.2,.9),.28,-.12,TZ,g).rotation.z=Math.PI/2;
+ port(key,'1',-.12,-.25,1,-1);port(key,'2',.12,-.25,1,-1);
+ const c=COMPS[key];c.last=null;
+ const draw=on=>{const{ctx,cv,tex}=plate,W=cv.width,H=cv.height;plateBg(ctx,W,H,on?'#dcfce7':'#ffffff',on?'#16a34a':'#2563eb');
+  ctx.textAlign='center';ctx.textBaseline='alphabetic';ctx.fillStyle='#0f172a';ctx.font=F(800,90);ctx.fillText(label,W/2,H*.6);ctx.font=F(600,30);ctx.fillStyle='#475569';ctx.fillText(tag,W/2,H*.9);ctx.textAlign='left';tex.needsUpdate=true;};
+ c.set=(on,force)=>{if(on===c.last&&!force)return;c.last=on;lever.position.y=.25-(on?.06:0);setLed(led,on,0x22c55e);draw(on);};
+ c.set(false,true);REDRAW.push(()=>c.set(c.last,true));
+}
+/* ---------- START push button ---------- */
+function startValve(key,x,y){
+ const g=comp(key,x,y);
+ mesh(rbox(.82,.88,.08,.03),dark(),0,0,.04,g);mesh(rbox(.68,.75,.4,.05),silver(),0,0,.28,g);
+ mesh(new THREE.CylinderGeometry(.21,.21,.06,32),M(0x1e293b,.4,.5),0,.11,.5,g).rotation.x=Math.PI/2;
+ const btn=new THREE.Group();btn.position.set(0,.11,.53);g.add(btn);
+ mesh(new THREE.CylinderGeometry(.18,.18,.06,32),M(0x16a34a,.1,.4),0,0,.02,btn).rotation.x=Math.PI/2;
+ mesh(new THREE.SphereGeometry(.18,32,16,0,Math.PI*2,0,Math.PI/2),M(0x22c55e,.1,.35,{emissive:0x16a34a,emissiveIntensity:.4}),0,0,.04,btn).rotation.x=Math.PI/2;
+ const plate=makePlate(.6,.2,256);plate.mesh.position.set(0,-.24,.485);g.add(plate.mesh);
+ const draw=()=>{const{ctx,cv,tex}=plate,W=cv.width,H=cv.height;plateBg(ctx,W,H,'#ffffff','#16a34a');ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillStyle='#0f172a';ctx.font=F(800,36);ctx.fillText('1S1 START',W/2,H/2+2);ctx.textAlign='left';tex.needsUpdate=true;};
+ draw();REDRAW.push(draw);
+ port(key,'1',0,-.375,3,-1);port(key,'2',0,.375,2,1);
+ COMPS[key].set=on=>{btn.position.z=on?.47:.53;};
+}
+/* ---------- AND valve ---------- */
+function andValve(key,x,y){
+ const g=comp(key,x,y);
+ mesh(rbox(.82,.62,.08,.03),dark(),0,0,.04,g);mesh(rbox(.7,.5,.38,.05),silver(),0,0,.27,g);
+ const plate=makePlate(.6,.38,256);plate.mesh.position.set(0,0,.465);g.add(plate.mesh);
+ const draw=()=>{const{ctx,cv,tex}=plate,W=cv.width,H=cv.height;plateBg(ctx,W,H);ctx.textAlign='center';ctx.textBaseline='alphabetic';ctx.fillStyle='#2563eb';ctx.font=F(800,84);ctx.fillText('&',W/2,H*.62);ctx.fillStyle='#475569';ctx.font=F(600,24);ctx.fillText('1V2 AND',W/2,H*.88);ctx.textAlign='left';tex.needsUpdate=true;};
+ draw();REDRAW.push(draw);
+ port(key,'x',-.18,-.25,3,-1);port(key,'y',.18,-.25,3,-1);port(key,'out',0,.25,2,1);
+}
+/* ---------- time delay valve ---------- */
+function timerValve(key,x,y){
+ const g=comp(key,x,y);
+ mesh(rbox(1.12,.88,.08,.03),dark(),0,0,.04,g);mesh(rbox(1.0,.75,.4,.05),silver(),0,0,.28,g);
+ const knob=mesh(new THREE.CylinderGeometry(.09,.09,.1,20),M(0x1e293b,.3,.5),.38,.2,.52,g);knob.rotation.x=Math.PI/2;
+ mesh(new THREE.BoxGeometry(.02,.1,.02),M(0xfbbf24,.2,.4),.38,.22,.58,g);
+ const plate=makePlate(.74,.44,512);plate.mesh.position.set(-.08,-.09,.485);g.add(plate.mesh);
+ const c=COMPS[key];c.last='';
+ c.draw=(prog,out,force)=>{const tag=S.mode===4?'2V2':'1V3';const k=prog.toFixed(2)+out+S.delay+tag;if(k===c.last&&!force)return;c.last=k;
+  const{ctx,cv,tex}=plate,W=cv.width,H=cv.height;plateBg(ctx,W,H,out?'#fef3c7':'#ffffff',out?'#f59e0b':'#2563eb');
+  ctx.textAlign='left';ctx.textBaseline='alphabetic';ctx.fillStyle='#0f172a';ctx.font=F(800,40);ctx.fillText(tag+'  ⏱',22,52);
+  ctx.font=F(600,26);ctx.fillStyle='#475569';ctx.fillText('TIME DELAY  T = '+S.delay.toFixed(1)+' s',22,96);
+  rr(ctx,22,130,W-44,60,14);ctx.fillStyle='#e2e8f0';ctx.fill();if(prog>0){rr(ctx,22,130,Math.max(28,(W-44)*prog),60,14);ctx.fillStyle='#f59e0b';ctx.fill();}
+  ctx.fillStyle='#0f172a';ctx.font=F(800,28);ctx.textAlign='center';ctx.fillText((prog*S.delay).toFixed(1)+' s',W/2,170);ctx.textAlign='left';tex.needsUpdate=true;};
+ c.draw(0,0,true);REDRAW.push(()=>c.draw(0,0,true));
+ port(key,'1',-.25,-.375,3,-1);port(key,'12',.25,-.375,3,-1);port(key,'2',0,.375,2,1);
+}
+/* ---------- service unit (FRL) ---------- */
+function frl(key,x,y){
+ const g=comp(key,x,y);
+ mesh(rbox(1.0,1.3,.08,.03),dark(),0,-.2,.04,g);mesh(rbox(.56,.52,.44,.05),M(0x94a3b8,.6,.35),0,0,.3,g);
+ mesh(new THREE.CylinderGeometry(.13,.13,.2,24),fblue(),0,.36,.3,g);
+ mesh(new THREE.CylinderGeometry(.15,.12,.42,24),new THREE.MeshPhysicalMaterial({color:0xe0f2fe,transparent:true,opacity:.5,roughness:.05}),0,-.47,.3,g);
+ mesh(new THREE.CylinderGeometry(.11,.07,.14,24),new THREE.MeshStandardMaterial({color:0x38bdf8,transparent:true,opacity:.6}),0,-.6,.3,g);
+ const gp=makePlate(.4,.4,256);gp.mesh.geometry=new THREE.CircleGeometry(.2,40);gp.mesh.position.set(0,.03,.56);g.add(gp.mesh);
+ mesh(new THREE.TorusGeometry(.2,.025,10,40),M(0xe2e8f0,.9,.25),0,.03,.56,g);
+ const piv=new THREE.Group();piv.position.set(0,.03,.575);g.add(piv);mesh(new THREE.BoxGeometry(.016,.15,.01),M(0xef4444,.1,.4),0,.065,0,piv);
+ const draw=()=>{const{ctx,cv,tex}=gp,W=cv.width,c0=W/2;ctx.clearRect(0,0,W,W);ctx.fillStyle='#ffffff';ctx.beginPath();ctx.arc(c0,c0,c0,0,7);ctx.fill();
+  ctx.strokeStyle='#22c55e';ctx.lineWidth=14;ctx.beginPath();ctx.arc(c0,c0,c0-26,(-90-135+27*4)*Math.PI/180,(-90-135+27*7)*Math.PI/180);ctx.stroke();
+  ctx.fillStyle='#0f172a';ctx.strokeStyle='#0f172a';ctx.textAlign='center';ctx.textBaseline='middle';ctx.font=F(700,24);
+  for(let b=0;b<=10;b++){const th=(-135+27*b)*Math.PI/180;ctx.lineWidth=b%2?2:4;ctx.beginPath();ctx.moveTo(c0+Math.sin(th)*(c0-14),c0-Math.cos(th)*(c0-14));ctx.lineTo(c0+Math.sin(th)*(c0-36),c0-Math.cos(th)*(c0-36));ctx.stroke();
+   if(b%2===0)ctx.fillText(b,c0+Math.sin(th)*(c0-60),c0-Math.cos(th)*(c0-60));}
+  ctx.font=F(600,22);ctx.fillText('bar',c0,c0+60);tex.needsUpdate=true;};
+ draw();REDRAW.push(draw);
+ hport(g,-.28,0,-1);hport(g,.28,0,1);
+ COMPS[key].setBar=b=>{piv.rotation.z=(135-27*b)*Math.PI/180;};
+}
+/* ---------- on/off valve ---------- */
+function onoff(key,x,y){
+ const g=comp(key,x,y);
+ mesh(rbox(.9,.5,.08,.03),dark(),0,0,.04,g);mesh(rbox(.6,.26,.3,.05),silver(),0,0,.24,g);
+ const sg=new THREE.CylinderGeometry(.17,.17,.32,28);sg.rotateZ(Math.PI/2);const sleeve=mesh(sg,fblue(),0,0,.26,g);
+ const led=mesh(new THREE.SphereGeometry(.05,14,10),M(0x475569,0,.4),0,.2,.42,g);
+ hport(g,-.3,0,-1);hport(g,.3,0,1);
+ COMPS[key].set=on=>{sleeve.position.x=on?.08:-.08;setLed(led,true,on?0x22c55e:0xef4444);};
+}
+/* ---------- distributor ---------- */
+function manifold(key,x,y){
+ const g=comp(key,x,y);
+ mesh(rbox(3.2,.6,.08,.03),dark(),0,0,.04,g);mesh(rbox(3.0,.4,.36,.05),M(0x94a3b8,.7,.3),0,0,.26,g);
+ for(let i=0;i<8;i++)port(key,'o'+i,-1.25+i*.357,.2,3,1);
+ hport(g,-1.5,0,-1);
+}
+
+/* ========== CREATE ALL COMPONENTS (Hidden by default until a mode is selected) ========== */
+cylinder('A',-5.6,3.8,0x22d3ee);cylinder('B',2.2,3.8,0xf472b6);
+limitValve('a0',-3.7,2.7,'a0','1S2');limitValve('a1',-1.9,2.7,'a1','1S3');limitValve('b0',4.1,2.7,'b0','2S1');limitValve('b1',5.9,2.7,'b1','2S2');
+valve52('VA',-5.6,.8,'1V1','Cyl A',1,2);valve52('VB',2.6,.8,'2V1','Cyl B',1,2);
+startValve('START',-6.2,-2.1);andValve('AND',-4.6,-2.1);timerValve('TIMER',-2.6,-2.1);valve52('MEM',4.6,-2.1,'0V2','Group I/II',2,3);
+frl('FRL',-6.2,-4.3);onoff('ONOFF',-4.6,-4.3);manifold('MAN',-1.6,-4.3);
+sticker('Cylinder A · 1A1','กระบอกสูบทำงานสองทาง A','#22d3ee',3.7,.34,-5.6,4.62);
+sticker('Cylinder B · 2A1','กระบอกสูบทำงานสองทาง B','#f472b6',3.7,.34,2.2,4.62);
+sticker('0Z1 Service unit','ชุดปรับปรุงลม','#3b82f6',2.1,.2,-6.2,-5.24);
+sticker('0V1 ON/OFF','เปิด-ปิดลม','#22c55e',1.45,.2,-4.6,-4.78);
+sticker('0Z2 Distributor','แท่งกระจายลม','#3b82f6',2.0,.22,-1.6,-4.78);
+{const p=makePlate(5.4,1.0,1024);p.mesh.position.set(4.6,-4.35,.012);scene.add(p.mesh);
+ const draw=()=>{const{ctx,cv,tex}=p,W=cv.width,H=cv.height;ctx.clearRect(0,0,W,H);rr(ctx,4,4,W-8,H-8,40);const gr=ctx.createLinearGradient(0,0,W,H);gr.addColorStop(0,'#1e3a8a');gr.addColorStop(.55,'#4c1d95');gr.addColorStop(1,'#831843');ctx.fillStyle=gr;ctx.fill();
+  ctx.fillStyle='#fff';ctx.font=F(800,58);ctx.textBaseline='alphabetic';ctx.fillText('PNEUMATIC TRAINING PANEL',44,82);ctx.fillStyle='#c7d2fe';ctx.font=F(500,36);ctx.fillText('ชุดฝึกระบบควบคุมด้วยลม',44,136);
+  const cols=['#2f80ff','#ff4d5e','#ffb020','#b15cff'];cols.forEach((c,i)=>{ctx.fillStyle=c;rr(ctx,44+i*90,158,70,12,6);ctx.fill();});tex.needsUpdate=true;};
+ draw();REDRAW.push(draw);}
+
+// ซ่อนแผ่นป้ายและสติกเกอร์ทั้งหมดไว้ก่อนเริ่มต้น
+scene.traverse(o=>{if(o.isMesh && o!==table){o.userData.baseVis=o.visible;o.visible=false;}});
+
+/* ========== TUBES ========== */
+const KIND={sup:0x2f80ff,work:0xff4d5e,sig:0xffb020,grp:0xb15cff};
+const EXH=0xd7dde8;const IDLE={};for(const k in KIND)IDLE[k]=new THREE.Color(KIND[k]).lerp(new THREE.Color(0x4a5568),.5);
+const stripe=(()=>{const c=document.createElement('canvas');c.width=128;c.height=8;const x=c.getContext('2d');const gr=x.createLinearGradient(0,0,128,0);
+ gr.addColorStop(0,'#ffffff');gr.addColorStop(.45,'#ffffff');gr.addColorStop(.6,'#7a7a7a');gr.addColorStop(.9,'#7a7a7a');gr.addColorStop(1,'#ffffff');x.fillStyle=gr;x.fillRect(0,0,128,8);
+ const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.colorSpace=THREE.SRGBColorSpace;return t;})();
+const TUBES=[];
+function roundedPath(pts,r=.12){const path=new THREE.CurvePath();const v=pts.map(p=>new THREE.Vector3(p[0],p[1],TZ));let cur=v[0].clone();
+ for(let i=1;i<v.length-1;i++){const a=v[i-1],b=v[i],c=v[i+1];const d1=b.clone().sub(a),d2=c.clone().sub(b);const rr2=Math.min(r,d1.length()/2,d2.length()/2);
+  const p1=b.clone().sub(d1.normalize().multiplyScalar(rr2)),p2=b.clone().add(d2.normalize().multiplyScalar(rr2));
+  if(cur.distanceTo(p1)>1e-4)path.add(new THREE.LineCurve3(cur.clone(),p1));path.add(new THREE.QuadraticBezierCurve3(p1,b.clone(),p2));cur=p2;}
+ path.add(new THREE.LineCurve3(cur,v[v.length-1]));return path;}
+function makeTube(pts,kind,net,isStatic=false){const path=roundedPath(pts);const len=path.getLength();
+ const geo=new THREE.TubeGeometry(path,Math.max(16,Math.ceil(len*36)),.034,10,false);
+ const tex=stripe.clone();tex.needsUpdate=true;tex.repeat.set(len/.28,1);
+ const mat=new THREE.MeshStandardMaterial({color:IDLE[kind].clone(),roughness:.35,metalness:.05});
+ const m=new THREE.Mesh(geo,mat);m.castShadow=true;scene.add(m);TUBES.push({m,mat,tex,kind,net,state:null,isStatic});}
+const GUT={1:{t:2.27,b:1.33},2:{t:.15,b:-1.44},3:{t:-2.73,b:-3.55}};
+const gc=g=>(GUT[g].t+GUT[g].b)/2;
+const TRK={L:{a:-8.1,b:-6.85},C:{a:-1.3,b:1.0},R:{a:6.05,b:8.0}};
+function pickTrunk(x1,x2){let best,bc=1e9;for(const k in TRK){const X=(TRK[k].a+TRK[k].b)/2,c=Math.abs(x1-X)+Math.abs(x2-X);if(c<bc){bc=c;best=k;}}return best;}
+function colorIntervals(items,gap){items.sort((p,q)=>p.a-q.a||p.b-q.b);const ends=[];for(const it of items){let k=ends.findIndex(e=>e<it.a-gap);if(k<0){k=ends.length;ends.push(it.b);}else ends[k]=it.b;it.lane=k;}return ends.length;}
+function clean(p){const o=[p[0]];for(let i=1;i<p.length;i++){const q=o[o.length-1];if(Math.hypot(p[i][0]-q[0],p[i][1]-q[1])>1e-3)o.push(p[i]);}
+ const z=[o[0]];for(let i=1;i<o.length-1;i++){const a=z[z.length-1],b=o[i],c=o[i+1];if(Math.abs((b[0]-a[0])*(c[1]-b[1])-(b[1]-a[1])*(c[0]-b[0]))>1e-6)z.push(b);}z.push(o[o.length-1]);return z;}
+function buildTubes(conns){
+ for(let i=TUBES.length-1;i>=0;i--){const t=TUBES[i];if(t.isStatic)continue;scene.remove(t.m);t.m.geometry.dispose();t.mat.dispose();t.tex.dispose();TUBES.splice(i,1);}
+ const R=conns.map(([f,to,kind,net])=>{const s=PORTS[f],e=PORTS[to];return{s,e,kind,net,trunk:s.g!==e.g?pickTrunk(s.x,e.x):null};});
+ for(const k in TRK){const its=R.filter(r=>r.trunk===k).map(r=>({r,a:Math.min(gc(r.s.g),gc(r.e.g)),b:Math.max(gc(r.s.g),gc(r.e.g))}));
+  const n=colorIntervals(its,.15),sp=Math.min(.16,(TRK[k].b-TRK[k].a)/(n+1)),c=(TRK[k].a+TRK[k].b)/2;for(const it of its)it.r.X=c+(it.lane-(n-1)/2)*sp;}
+ const gi={1:[],2:[],3:[]};
+ for(const r of R){if(!r.trunk){r.i1={a:Math.min(r.s.x,r.e.x),b:Math.max(r.s.x,r.e.x)};gi[r.s.g].push(r.i1);}
+  else{r.i1={a:Math.min(r.s.x,r.X),b:Math.max(r.s.x,r.X)};r.i2={a:Math.min(r.e.x,r.X),b:Math.max(r.e.x,r.X)};gi[r.s.g].push(r.i1);gi[r.e.g].push(r.i2);}}
+ for(const g in gi){const its=gi[g];const n=colorIntervals(its,.16),G=GUT[g],sp=Math.min(.14,(G.t-G.b)/Math.max(n,1)),c=(G.t+G.b)/2;for(const it of its)it.y=c+((n-1)/2-it.lane)*sp;}
+ for(const r of R){const pts=!r.trunk?[[r.s.x,r.s.y],[r.s.x,r.i1.y],[r.e.x,r.i1.y],[r.e.x,r.e.y]]
+  :[[r.s.x,r.s.y],[r.s.x,r.i1.y],[r.X,r.i1.y],[r.X,r.i2.y],[r.e.x,r.i2.y],[r.e.x,r.e.y]];makeTube(clean(pts),r.kind,r.net);}
+}
+makeTube([[-9.3,-7.75],[-9.3,-4.3],[-6.61,-4.3]],'sup','P0',true);
+makeTube([[-5.79,-4.3],[-5.03,-4.3]],'sup','P0',true);
+makeTube([[-4.17,-4.3],[-3.24,-4.3]],'sup','P',true);
+function updateTubes(dt){for(const t of TUBES){const v=N[t.net]||0,st=v>0?1:v<0?-1:0;
+ if(st!==t.state){t.state=st;const m=t.mat;
+  if(st===1){m.color.setHex(KIND[t.kind]);m.emissive.setHex(KIND[t.kind]);m.emissiveIntensity=.6;m.map=t.tex;m.emissiveMap=t.tex;}
+  else if(st===-1){m.color.setHex(EXH);m.emissive.setHex(0x8899aa);m.emissiveIntensity=.2;m.map=t.tex;m.emissiveMap=t.tex;}
+  else{m.color.copy(IDLE[t.kind]);m.emissive.setHex(0);m.emissiveIntensity=0;m.map=null;m.emissiveMap=null;}m.needsUpdate=true;}
+ if(st===1)t.tex.offset.x-=dt*3.2;else if(st===-1)t.tex.offset.x+=dt*3.2;}}
+
+/* ========== SIMULATION LOGIC ========== */
+function simulate(dt){
+ if(S.mode===0)return;
+ S.time+=dt;if(S.start>0)S.start-=dt;
+ const P=S.air?1:0,st=(S.start>0||S.auto)?1:0,m=S.mode;
+ const a0=S.pA<=.002,a1=S.pA>=.998,b0=S.pB<=.002,b1=S.pB>=.998;
+ const n={P0:1,P,S:P&&st?1:0};let A14=0,A12=0,B14=0,B12=0,M14=0,M12=0;
+ if(m===5){n.S1=P&&S.MEM===1?1:0;n.S2=P&&S.MEM===0?1:0;n.a0=P&&a0?1:0;n.b1=P&&b1?1:0;n.a1=n.S1&&a1?1:0;n.b0=n.S2&&b0?1:0;n.AND=n.S&&n.a0?1:0;
+  M14=n.AND;M12=n.b1;A14=n.S1;A12=n.b0;B14=n.a1;B12=n.S2;}
+ else{n.a0=P&&a0?1:0;n.a1=P&&a1?1:0;n.b0=P&&b0?1:0;n.b1=P&&b1?1:0;
+  if(m===1){n.AND=n.S&&n.a0?1:0;A14=n.AND;A12=n.a1;}
+  else{n.AND=n.S&&n.b0?1:0;A14=n.AND;B14=n.a1;A12=n.b1;B12=n.a0;
+   if(m===3||m===4){const tIn=m===3?n.b1:n.a0;if(tIn)S.tAcc=Math.min(S.tAcc+dt,S.delay+1);else S.tAcc=0;n.Tin=tIn;n.T=tIn&&S.tAcc>=S.delay?1:0;if(m===3)A12=n.T;else B12=n.T;}}}
+ if(M14&&!M12)S.MEM=1;else if(M12&&!M14)S.MEM=0;
+ const pre=S.VA;if(A14&&!A12)S.VA=1;else if(A12&&!A14)S.VA=0;
+ if(m>1){if(B14&&!B12)S.VB=1;else if(B12&&!B14)S.VB=0;}
+ if(pre===0&&S.VA===1)S.cycles++;
+ const sp=dt/S.strokeT,oA=S.pA,oB=S.pB;
+ if(P){S.pA=clamp(S.pA+(S.VA?sp:-sp));if(m>1)S.pB=clamp(S.pB+(S.VB?sp:-sp));}
+ S.vA=Math.sign(+(S.pA-oA).toFixed(6));S.vB=Math.sign(+(S.pB-oB).toFixed(6));
+ n.A4=(P&&S.VA)?1:(S.vA<0?-1:0);n.A2=(P&&!S.VA)?1:(S.vA>0?-1:0);
+ if(m>1){n.B4=(P&&S.VB)?1:(S.vB<0?-1:0);n.B2=(P&&!S.VB)?1:(S.vB>0?-1:0);}else{n.B4=0;n.B2=0;}
+ Object.assign(n,{pA14:A14,pA12:A12,pB14:B14,pB12:B12,pM14:M14,pM12:M12});N=n;
+}
+function currentAct(){if(S.mode===0)return null;const m=S.mode;
+ if(S.vA>0)return'A+';if(S.vA<0)return'A-';if(S.vB>0)return'B+';if(S.vB<0)return'B-';
+ if((m===3&&N.Tin&&!N.T&&S.pA>=.998)||(m===4&&N.Tin&&!N.T&&S.pB>=.998))return'T';return null;}
+function resetSim(){Object.assign(S,{pA:0,pB:0,VA:0,VB:0,MEM:0,tAcc:0,start:0,cycles:0,vA:0,vB:0});HIST.length=0;simulate(0);}
+
+function updateVisuals(dt){
+ if(S.mode===0)return;
+ const n=N;COMPS.A.update(S.pA,n.A4||0,n.A2||0);COMPS.B.update(S.pB,n.B4||0,n.B2||0);
+ const sens={a0:S.pA<=.002,a1:S.pA>=.998,b0:S.pB<=.002,b1:S.pB>=.998};
+ for(const k in sens)if(COMPS[k])COMPS[k].set(sens[k]);
+ if(COMPS.VA)COMPS.VA.draw(S.VA,n.pA14||0,n.pA12||0);
+ if(COMPS.VB)COMPS.VB.draw(S.VB,n.pB14||0,n.pB12||0);
+ if(COMPS.MEM)COMPS.MEM.draw(S.MEM,n.pM14||0,n.pM12||0);
+ if(COMPS.START)COMPS.START.set(S.start>0||S.auto);
+ if(COMPS.TIMER){const prog=(S.mode===3||S.mode===4)&&n.Tin?Math.min(S.tAcc/S.delay,1):0;COMPS.TIMER.draw(prog,n.T||0);}
+ if(COMPS.ONOFF)COMPS.ONOFF.set(S.air);
+ S.gauge+=((S.air?6:0)-S.gauge)*Math.min(1,dt*1.5);
+ if(COMPS.FRL)COMPS.FRL.setBar(S.gauge-((S.vA||S.vB)?.2:0));
+ updateTubes(dt);
+}
+
+/* ========== DISPLAY ONLY RELEVANT DEVICES FOR CHOSEN CIRCUIT ========== */
+function setMode(m){
+ S.mode=m;resetSim();buildTubes(CONN[m]);
+ const activeList=USED[m]||[];
+ scene.traverse(o=>{
+  if(!o.isMesh || o===table)return;
+  let ownerKey=null, top=o;
+  while(top && top.parent && top.parent!==scene)top=top.parent;
+  for(const k in COMPS){if(COMPS[k].g===top){ownerKey=k;break;}}
+  if(ownerKey){
+   const show=activeList.includes(ownerKey);
+   o.visible=show;
+   o.castShadow=show;
+  } else {
+   // สติกเกอร์หรือป้ายชื่อประกอบ
+   o.visible=true; // หรือเช็คตามตำแหน่งใกล้เคียงอุปกรณ์ที่แสดง
+  }
+ });
+ // จัดการป้ายสติกเกอร์ตามอุปกรณ์ที่แสดง
+ scene.children.forEach(obj=>{
+  if(obj.isMesh && obj.geometry && obj.geometry.type==='PlaneGeometry' && obj!==table){
+   // ตรวจสอบพิกัดเพื่อเปิด/ปิดป้ายสติกเกอร์หัวข้อให้ตรงกับอุปกรณ์
+   const px=obj.position.x, py=obj.position.y;
+   if(px<-5 && py>4.5) obj.visible=(m>=1); // Cyl A sticker
+   else if(px>1 && py>4.5) obj.visible=(m>=2); // Cyl B sticker
+   else if(px<-5 && py<-5) obj.visible=true; // FRL
+   else if(px<-4 && py<-4.6) obj.visible=true; // On/Off
+   else if(px<-1 && py<-4.6) obj.visible=true; // Distributor
+   else if(px>3 && py<-4) obj.visible=true; // Panel banner
+  }
+ });
+ if(COMPS.TIMER)COMPS.TIMER.draw(0,0,true);
+ renderModes();renderModeInfo();
+}
+
+/* ========== UI & INTERACTION ========== */
+const seqHTML=a=>a.map(s=>`<i class="k ${s[0]==='A'?'ka':s[0]==='B'?'kb':'kt'}">${s.replace('-','−')}</i>`).join('');
+function renderModes(){$('#modes').innerHTML=MODES.map(m=>`<button class="mode ${m.id===S.mode?'on':''}" data-m="${m.id}"><span class="n">${m.id}</span><span>${seqHTML(m.seq)}</span><small>${m.name[LANG]}</small></button>`).join('');}
+function renderModeInfo(){
+ if(S.mode===0){
+  $('#chips.chips').innerHTML='<span style="color:var(--mut);font-size:13px;">(กรุณาเลือกวงจรด้านซ้าย / Please select a circuit)</span>';
+  $('#desc').textContent=LANG==='th'?'โปรดเลือกวงจรการทดลองจากเมนูด้านซ้ายเพื่อเริ่มต้นแสดงผลอุปกรณ์และจำลองการทำงาน':'Please select an experimental circuit from the left menu to start simulation.';
+  $('#logic').innerHTML='<div>// เลือกวงจรเพื่อดูสมการ / Select a circuit to view logic</div>';
+  $('#ex').innerHTML='';return;
+ }
+ const md=MODES[S.mode-1];
+ $('#chips').innerHTML=md.seq.map((s,i)=>`${i?'<span class="arr">→</span>':''}<span class="chip ${s[0]}" data-a="${s}">${s.replace('-','−')}</span>`).join('');
+ $('#desc').textContent=md.desc[LANG];$('#logic').innerHTML=md.logic.map(l=>`<div>${l}</div>`).join('');
+ $('#ex').innerHTML=md.ex.map((e,i)=>`<div class="ex"><b>${LANG==='th'?'โจทย์':'Task'} ${i+1}:</b> ${e.q[LANG]}<details><summary>${T[LANG].answer}</summary><p>${e.a[LANG]}</p></details></div>`).join('');
+}
+function applyLang(){document.documentElement.lang=LANG;document.querySelectorAll('[data-i18n]').forEach(el=>el.textContent=T[LANG][el.dataset.i18n]);
+ document.querySelectorAll('.lang button').forEach(b=>b.classList.toggle('on',b.dataset.lang===LANG));renderModes();renderModeInfo();updateBtns();}
+function updateBtns(){const b=$('#btnAir');b.textContent=S.air?T[LANG].airOn:T[LANG].airOff;b.classList.toggle('off',!S.air);$('#btnPause').textContent=S.paused?T[LANG].resume:T[LANG].pause;}
+let lastLed='';
+function updateUI(){
+ if(S.mode===0){$('#leds').innerHTML=`<div class="led" style="grid-column:span 2;justify-content:center;color:var(--mut);">เลือกวงจรด้านซ้าย</div>`;return;}
+ const m=S.mode,act=currentAct();
+ document.querySelectorAll('.chip').forEach(c=>c.classList.toggle('act',c.dataset.a===act));
+ $('#cyc').textContent=S.cycles;
+ $('#statTxt').textContent=S.paused?T[LANG].paused:!S.air?T[LANG].noair:act?T[LANG].act[act]:T[LANG].idle;
+ const L=[['a0',S.pA<=.002],['a1',S.pA>=.998]];if(m>1)L.push(['b0',S.pB<=.002],['b1',S.pB>=.998]);
+ const items=L.map(([k,on])=>[k,on,on?'ON':'OFF']);
+ items.push(['1V1 → A',S.VA===1,S.VA?T[LANG].out:T[LANG].in]);
+ if(m>1)items.push(['2V1 → B',S.VB===1,S.VB?T[LANG].out:T[LANG].in]);
+ if(m===3||m===4)items.push(['T',!!N.T,(Math.min(S.tAcc,S.delay)).toFixed(1)+' s']);
+ if(m===5)items.push(['0V2',true,T[LANG].group+' '+(S.MEM?'I':'II')]);
+ const html=items.map(([k,on,v])=>`<div class="led ${on?'on':''}"><i></i>${k}<b>${v}</b></div>`).join('');
+ if(html!==lastLed){$('#leds').innerHTML=html;lastLed=html;}
+}
+setInterval(updateUI,100);
+
+/* ---------- diagram ---------- */
+const dc=$('#diag'),dx=dc.getContext('2d');let histAcc=0;
+function drawDiag(){const W=dc.width,H=dc.height,L=78,R=W-16,win=16,now=S.time;dx.clearRect(0,0,W,H);
+ if(S.mode===0){dx.fillStyle='#94a3b8';dx.font=F(600,18);dx.textAlign='center';dx.fillText(LANG==='th'?'โปรดเลือกวงจรเพื่อดูกราฟการเคลื่อนที่':'Please select a circuit to view chart',W/2,H/2);dx.textAlign='left';return;}
+ const rows=S.mode>1?[['A','#22d3ee','a'],['B','#f472b6','b']]:[['A','#22d3ee','a']];const rh=(H-34)/rows.length;
+ const X=t=>R-(now-t)/win*(R-L);
+ dx.fillStyle='rgba(251,191,36,.18)';for(let i=1;i<HIST.length;i++)if(HIST[i].T){const x0=Math.max(L,X(HIST[i-1].t));dx.fillRect(x0,6,X(HIST[i].t)-x0+.5,H-34);}
+ dx.textBaseline='middle';
+ rows.forEach((r,i)=>{const y0=14+i*rh,y1=y0+rh-22;
+  dx.strokeStyle='rgba(255,255,255,.15)';dx.lineWidth=1;dx.beginPath();dx.moveTo(L,y0);dx.lineTo(R,y0);dx.moveTo(L,y1);dx.lineTo(R,y1);dx.stroke();
+  dx.fillStyle=r[1];dx.font=F(800,26);dx.fillText(r[0],14,(y0+y1)/2);dx.fillStyle='#94a3b8';dx.font=F(600,17);dx.fillText('1',L-20,y0);dx.fillText('0',L-20,y1);
+  dx.strokeStyle=r[1];dx.lineWidth=3.5;dx.shadowColor=r[1];dx.shadowBlur=10;dx.beginPath();let first=true;
+  for(const h of HIST){const x=X(h.t);if(x<L)continue;const y=y1-h[r[2]]*(y1-y0);if(first){dx.moveTo(x,y);first=false;}else dx.lineTo(x,y);}dx.stroke();dx.shadowBlur=0;});
+ dx.fillStyle='#94a3b8';dx.font=F(500,17);dx.fillText(LANG==='th'?'เวลา (ย้อนหลัง 16 s) →':'time (last 16 s) →',L,H-12);}
+
+/* ---------- events ---------- */
+$('#modes').addEventListener('click',e=>{const b=e.target.closest('.mode');if(b)setMode(+b.dataset.m);});
+document.querySelectorAll('.lang button').forEach(b=>b.onclick=()=>{LANG=b.dataset.lang;applyLang();});
+$('#btnAir').onclick=()=>{S.air=!S.air;updateBtns();};
+$('#btnStart').onclick=()=>{if(S.mode>0)S.start=.4;};
+$('#chkAuto').onchange=e=>{S.auto=e.target.checked;};
+$('#btnPause').onclick=()=>{S.paused=!S.paused;updateBtns();};
+$('#btnReset').onclick=()=>{resetSim();};
+$('#rStroke').oninput=e=>{S.strokeT=+e.target.value;$('#oStroke').textContent=S.strokeT.toFixed(1);};
+$('#rDelay').oninput=e=>{S.delay=+e.target.value;$('#oDelay').textContent=S.delay.toFixed(1);};
+addEventListener('keydown',e=>{if(e.code==='Space'&&e.target.tagName!=='INPUT'){e.preventDefault();if(S.mode>0)S.start=.4;}});
+$('#togL').onclick=()=>{$('#left').classList.toggle('hide');$('#togL').classList.toggle('moved');setTimeout(fit,360);};
+$('#togR').onclick=()=>{$('#right').classList.toggle('hide');$('#togR').classList.toggle('moved');setTimeout(fit,360);};
+
+/* ---------- picking / tooltip ---------- */
+const ray=new THREE.Raycaster(),mouse=new THREE.Vector2(),tip=$('#tip');
+const pickables=Object.values(COMPS).map(c=>c.g);
+function pick(e){
+ if(S.mode===0)return null;
+ mouse.set(e.clientX/innerWidth*2-1,-(e.clientY/innerHeight)*2+1);ray.setFromCamera(mouse,camera);
+ const hit=ray.intersectObjects(pickables,true)[0];if(!hit)return null;let o=hit.object;while(o&&!o.userData.key)o=o.parent;
+ if(o && o.visible){return o.userData.key;}return null;
+}
+renderer.domElement.addEventListener('pointermove',e=>{const k=pick(e);
+ if(k&&INFO[k]){const[n,d]=INFO[k][LANG];const extra=(k==='START'||k==='ONOFF')?`<br><em>${T[LANG].click}</em>`:'';
+  tip.innerHTML=`<b>${n}</b><br>${d}${extra}`;tip.style.display='block';
+  tip.style.left=Math.min(e.clientX+16,innerWidth-310)+'px';tip.style.top=(e.clientY+16)+'px';
+  renderer.domElement.style.cursor=(k==='START'||k==='ONOFF')?'pointer':'help';}
+ else{tip.style.display='none';renderer.domElement.style.cursor='grab';}});
+let down=null;
+renderer.domElement.addEventListener('pointerdown',e=>{down=[e.clientX,e.clientY];});
+renderer.domElement.addEventListener('pointerup',e=>{if(!down)return;const moved=Math.hypot(e.clientX-down[0],e.clientY-down[1]);down=null;if(moved>5)return;
+ const k=pick(e);if(k==='START'&&S.mode>0)S.start=.4;if(k==='ONOFF'){S.air=!S.air;updateBtns();}});
+
+/* ---------- camera fit ---------- */
+function fit(){const W=innerWidth,H=innerHeight;renderer.setSize(W,H);camera.aspect=W/H;
+ const narrow=W<900;const lw=(!narrow&&!$('#left').classList.contains('hide'))?368:0,rw=(!narrow&&!$('#right').classList.contains('hide'))?398:0;
+ const avail=Math.max(320,W-lw-rw),cx=lw+avail/2;camera.setViewOffset(W,H,W/2-cx,0,W,H);
+ const tanh=Math.tan(THREE.MathUtils.degToRad(camera.fov/2));const d=Math.max(11.8/(2*tanh),18.4*(W/avail)/(2*tanh*camera.aspect));
+ const dir=camera.position.clone().sub(controls.target).normalize();camera.position.copy(controls.target).addScaledVector(dir,d);camera.updateProjectionMatrix();}
+addEventListener('resize',fit);
+if(innerWidth<900){$('#right').classList.add('hide');$('#togR').classList.add('moved');}
+
+/* ========== START ========== */
+applyLang();renderModes();renderModeInfo();fit();
+if(document.fonts)document.fonts.ready.then(()=>{REDRAW.forEach(f=>f());});
+const clock=new THREE.Clock();
+(function loop(){requestAnimationFrame(loop);const dt=Math.min(clock.getDelta(),.05);
+ if(!S.paused && S.mode>0){simulate(dt);histAcc+=dt;if(histAcc>1/30){histAcc=0;HIST.push({t:S.time,a:S.pA,b:S.pB,T:currentAct()==='T'});while(HIST.length&&S.time-HIST[0].t>17)HIST.shift();}}
+ updateVisuals(dt);drawDiag();controls.update();renderer.render(scene,camera);})();
+</script>
+</body>
+</html>
